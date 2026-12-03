@@ -781,7 +781,7 @@ class Page(unittest.TestCase):
         fold = self.page.split("<summary>For your engineers</summary>", 1)[1]
         self.assertIn("<code>bet-portfolio-review</code> 0.3.6", fold)
         md = (ROOT / "examples" / "acme" / "bet-portfolio-review.md").read_text(encoding="utf-8")
-        self.assertIn("Skill: bet-portfolio-review 0.3.5.", md.split("## For your engineers", 1)[1])
+        self.assertIn("Skill: bet-portfolio-review 0.3.6.", md.split("## For your engineers", 1)[1])
 
     def test_no_internal_words_in_public_copy(self):
         banned = re.compile(r"\b(records?|bets?|the bar|PRDs?|ARR|tokens?)\b", re.I)
