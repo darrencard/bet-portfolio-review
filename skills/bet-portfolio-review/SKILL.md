@@ -4,7 +4,7 @@ description: Scores a roadmap of projects (live from Linear projects and issues 
 license: MIT. See LICENSE in the repository root.
 metadata:
   author: Dacard
-  version: "0.3.5"
+  version: "0.3.6"
 ---
 
 # Portfolio review
@@ -84,7 +84,7 @@ This skill follows the Landing Loop contract (`plans/landing-loop-contract-2026-
 
 | Figure | Owner | What this skill does |
 |---|---|---|
-| Brief completeness | `landing_brief.py` (vendored byte-identical) | Calls `landing_brief.parse` and lists each problem it reports, in its own words, exactly as spec-auditor does. Keeps no list of brief parts of its own. |
+| Brief completeness | landing-engine's `brief.py` (synced, pinned by hash) | Calls `landing_brief.parse` and lists each problem it reports, in its own words, exactly as spec-auditor does. Keeps no list of brief parts of its own. |
 | Landed, watch or stalled | did-it-land (`landed` key) | Prints `landed.status` from the project file. Never computes one. With no project file, prints "no result yet". |
 | Cost per task, tokens per task, price per token | cost-budget-check (`cost` key) | Prints the `cost` key's figures. With none, says "Cost: not checked. Run cost-budget-check." |
 | Owner, readiness, linked work, rank, next step | this skill (`portfolio` key) | Computes them. |
@@ -113,7 +113,7 @@ landed, watch and stalled are did-it-land's words, read from the project file an
 
 ## Vendored code
 
-`VENDORED.json` lists the files copied unchanged from the Leader Report at one pinned commit, with their SHA-256: `landing_brief.py` (the brief format), `from_linear.py`, `from_jira.py` and `collect.py` (the live readers), and `assets/leader-report-template.html` (the style). A test fails if any of them changes. Never edit them here: re-copy from a newer commit and update the manifest.
+`VENDORED.json` lists the files copied unchanged from elsewhere, with their SHA-256. From landing-engine, copied by its `tools/sync.py` into `scripts/landing_engine/`: the brief format and the loop record rules (schema, read checks, figure shape). From the Leader Report: `from_linear.py` (pinned to its own commit, v0.11.2, so it reads the engine's parser), `from_jira.py` and `collect.py` (the live readers), and `assets/leader-report-template.html` (the style). A test fails if any of them changes. Never edit them here: re-copy from a newer commit and update the manifest.
 
 ## Requirements
 

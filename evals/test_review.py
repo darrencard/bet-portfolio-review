@@ -5,7 +5,7 @@ Usage:
   python3 -m unittest discover -s evals -v
 
 Groups:
-  Brief       brief completeness is landing_brief.parse's call, reported in its own words
+  Brief       brief completeness is landing-engine's brief.parse call, reported in its own words
   Status      landed, watch and stalled printed from the loop record, never computed
   Cost        cost shown from cost-budget-check's key, never computed
   Orphans     work linked to no bet (the port of Throughline's detectOrphans and orphanMove)
@@ -41,7 +41,6 @@ ACME = HERE / "fixtures" / "acme"
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(SCRIPTS / "vendor"))
 
-import landing_brief  # noqa: E402
 import load  # noqa: E402
 import loop  # noqa: E402
 import render  # noqa: E402
@@ -49,10 +48,10 @@ import review  # noqa: E402
 import score  # noqa: E402
 import svgkit  # noqa: E402
 import validate  # noqa: E402
+from landing_engine import brief as landing_brief  # noqa: E402
+from landing_engine import record as loop_record  # noqa: E402
 
 AS_OF = "2026-11-26"
-# landing_brief.py is copied unchanged from product-engineering-update v0.11.0 (skills/landing-brief/scripts).
-LANDING_BRIEF_SHA256 = "2d13573543c74ebe1bf001b97287287474a0ec298f34709a1bbfc643be051948"
 LONG_DASH = chr(0x2014)
 
 FULL = """## Landing brief
@@ -547,6 +546,17 @@ class Loop(unittest.TestCase):
                 self.run_cli(landing, Path(d) / "run")
             self.assertEqual((landing / "overdue-reminders.json").read_text(encoding="utf-8"), '{"something": "else"}')
 
+    def test_refuses_another_bets_record(self):
+        """landing-engine's read checks that a record belongs to the bet its file is named for."""
+        with tempfile.TemporaryDirectory() as d:
+            landing = Path(d) / "landing"
+            landing.mkdir()
+            text = '{"schema": "landing-loop/1", "bet": "someone-else"}'
+            (landing / "overdue-reminders.json").write_text(text, encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                self.run_cli(landing, Path(d) / "run")
+            self.assertEqual((landing / "overdue-reminders.json").read_text(encoding="utf-8"), text)
+
     def test_progress_shows_in_both_outputs(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d)
@@ -769,7 +779,7 @@ class Page(unittest.TestCase):
         self.assertIn("<span>Portfolio review</span>", header)
         self.assertNotIn("bet-portfolio-review", header)
         fold = self.page.split("<summary>For your engineers</summary>", 1)[1]
-        self.assertIn("<code>bet-portfolio-review</code> 0.3.5", fold)
+        self.assertIn("<code>bet-portfolio-review</code> 0.3.6", fold)
         md = (ROOT / "examples" / "acme" / "bet-portfolio-review.md").read_text(encoding="utf-8")
         self.assertIn("Skill: bet-portfolio-review 0.3.5.", md.split("## For your engineers", 1)[1])
 
@@ -831,15 +841,26 @@ class Floor(unittest.TestCase):
 
 
 class Hygiene(unittest.TestCase):
-    def test_vendored_landing_brief_unchanged(self):
-        digest = hashlib.sha256((SCRIPTS / "landing_brief.py").read_bytes()).hexdigest()
-        self.assertEqual(digest, LANDING_BRIEF_SHA256)
+    def test_engine_matches_its_landing_engine_pin(self):
+        """The brief parser and the record rules are landing-engine's, copied by its tools/sync.py and pinned by hash."""
+        pin = json.loads((SKILL / "VENDORED.json").read_text(encoding="utf-8"))["landing-engine"]
+        self.assertRegex(pin["commit"], r"^[0-9a-f]{40}$")
+        on_disk = {f"scripts/landing_engine/{p.name}" for p in (SCRIPTS / "landing_engine").glob("*.py")}
+        self.assertEqual(set(pin["files"]), on_disk)
+        for rel, info in pin["files"].items():
+            with self.subTest(file=rel):
+                self.assertEqual(hashlib.sha256((SKILL / rel).read_bytes()).hexdigest(), info["sha256"])
+        self.assertFalse((SCRIPTS / "landing_brief.py").exists(), "the old parser copy is gone; the engine's is the only one")
         self.assertEqual(landing_brief.status_for(43, 36, 40, True), "landed")
+        self.assertEqual(loop.SCHEMA, loop_record.SCHEMA)
+        import from_linear
+
+        self.assertEqual(from_linear.landing_brief.__name__, "landing_engine.brief", "the collector reads the engine's parser")
 
     def test_every_vendored_file_matches_its_pinned_hash(self):
         manifest = json.loads((SKILL / "VENDORED.json").read_text(encoding="utf-8"))
         self.assertRegex(manifest["commit"], r"^[0-9a-f]{40}$")
-        self.assertEqual(len(manifest["files"]), 5)
+        self.assertEqual(len(manifest["files"]), 4)
         for rel, info in manifest["files"].items():
             with self.subTest(file=rel):
                 self.assertEqual(hashlib.sha256((SKILL / rel).read_bytes()).hexdigest(), info["sha256"])

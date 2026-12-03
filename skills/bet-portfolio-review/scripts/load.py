@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import landing_brief
+from landing_engine import brief as landing_brief
 
 MAX_BYTES = 20_000_000
 MAX_CELL = 20_000
