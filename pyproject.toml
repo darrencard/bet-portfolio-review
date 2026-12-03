@@ -1,6 +1,6 @@
 [project]
 name = "bet-portfolio-review"
-version = "0.3.5"
+version = "0.3.6"
 description = "A Claude skill that scores a roadmap of bets against each bet's landing brief."
 requires-python = ">=3.11"
 # Standard library only, on purpose: the scripts run inside sandboxes that cannot install packages.
@@ -10,7 +10,7 @@ dependencies = []
 line-length = 160
 target-version = "py311"
 # svgkit is copied byte for byte from landing-loop at a pinned commit (see VENDORED.json); linted there, never edited here.
-extend-exclude = ["skills/bet-portfolio-review/scripts/vendor"]
+extend-exclude = ["skills/bet-portfolio-review/scripts/vendor", "skills/bet-portfolio-review/scripts/landing_engine"]
 
 [tool.ruff.lint]
 # E, F: errors and unused names. I: import order. B: likely bugs. UP: old syntax. SIM: needless complexity. S: security.

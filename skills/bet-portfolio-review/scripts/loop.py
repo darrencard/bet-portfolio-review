@@ -10,6 +10,10 @@ This skill also starts a record that does not exist yet: it sets `schema`, `bet`
 the SHA-256 of its text). When a record already has a brief whose hash differs, the record keeps its brief and the
 portfolio key says the brief changed.
 
+The record rules come from landing-engine (scripts/landing_engine/record.py, pinned in VENDORED.json): the schema, the
+read and its checks, and the figure shape. The write stays here, because this skill writes every bet's record in one
+pass, only after all of them are built, and starts a record's brief from tracker text, not from a brief file.
+
 Standard library only. Python 3.11 or later.
 """
 
@@ -23,11 +27,12 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from landing_engine import record as loop_record
 from load import Bet, LoadError
 from score import STATUS_WORDS, TOTAL, Portfolio, Review
 
-SCHEMA = "landing-loop/1"
-TOOL = "bet-portfolio-review 0.3.5"
+SCHEMA = loop_record.SCHEMA
+TOOL = "bet-portfolio-review 0.3.6"
 STEPS = ("spec", "evals", "cost", "landed")
 
 
@@ -42,15 +47,11 @@ def slugs(bets: list[Bet]) -> dict[str, str]:
 
 
 def read(path: Path) -> dict[str, Any] | None:
-    if not path.exists():
-        return None
+    """The record at path, read and checked by landing-engine: its schema, its size, and that it is this bet's record."""
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as e:
-        raise LoadError(f"cannot read the loop record {path} ({e}). Fix or move it; nothing was written.") from None
-    if not isinstance(data, dict) or data.get("schema") != SCHEMA:
-        raise LoadError(f'{path} is not a "{SCHEMA}" loop record. Move it; this skill will not overwrite it.')
-    return data
+        return loop_record.load_at(path, path.stem)
+    except (OSError, loop_record.RecordError) as e:
+        raise LoadError(f"{e} Nothing was written.") from None
 
 
 def progress(record: dict[str, Any] | None) -> dict[str, Any]:
@@ -73,7 +74,8 @@ def progress_text(p: dict[str, Any] | None) -> str:
 
 
 def figure(value: float | int, unit: str, source: str, as_of: str) -> dict[str, Any]:
-    return {"value": value, "unit": unit, "source": source, "window": {"from": as_of, "to": as_of}, "as_of": as_of}
+    """A same-day figure in landing-engine's shape. The engine refuses a figure without a source."""
+    return loop_record.figure(value, unit, source, as_of, as_of, as_of)
 
 
 def portfolio_key(r: Review, pf: Portfolio, sources: dict[str, str], note: str = "") -> dict[str, Any]:

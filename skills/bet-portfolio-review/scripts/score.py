@@ -2,7 +2,7 @@
 """Check each bet, find work linked to no bet, rank the bets and pick one next step each.
 
 One owner per figure (Landing Loop contract, plans/landing-loop-contract-2026-11.md):
-  - Brief completeness is the vendored landing_brief.py's call. This file keeps no list of brief parts: it calls
+  - Brief completeness is landing-engine's brief parser (scripts/landing_engine/brief.py). This file keeps no list of brief parts: it calls
     landing_brief.parse and reports each problem the parser lists, word for word, as spec-auditor does.
   - Landed, watch and stalled belong to did-it-land. This file never computes one: it reads `landed.status` from the
     bet's loop record and prints it, or prints that there is no result yet.
@@ -26,7 +26,7 @@ import datetime
 from dataclasses import dataclass, field
 from typing import Any
 
-import landing_brief
+from landing_engine import brief as landing_brief
 from load import Bet, Work
 
 WEIGHTS = {"owner": 3, "brief": 10, "linked_work": 1}

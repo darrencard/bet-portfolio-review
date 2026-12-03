@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.6, 2026-12-03
+
+- Runs on landing-engine 0.1.1 (commit 1dd7f84), copied into `scripts/landing_engine/` by its `tools/sync.py` and pinned by hash in `VENDORED.json`. The brief parser is the engine's; this skill's copy of `landing_brief.py` is gone.
+- The loop record read, its schema and the figure shape are the engine's. A record whose `bet` does not match its file name is now refused, as the other loop skills refuse it. The write stays here: every record is built before any is written, and a new record's brief comes from tracker text.
+- `from_linear.py` is re-copied from the Leader Report v0.11.2 (3f1b69e), which reads the engine's parser when a skill ships it.
+- The Acme example is unchanged apart from the version stamp.
+
 ## 0.3.5, 2026-11-27
 
 - 12px floor: `floor_fonts` raises every size under 12px to 12px, and the page's own labels (What to do next, owner and due date, the figure labels, rank and "no" labels) are 12px; no 11.5px text remains. The vendored files are unchanged. Test: no font size under 12px in the page CSS.
